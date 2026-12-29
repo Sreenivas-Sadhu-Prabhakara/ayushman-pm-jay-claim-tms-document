@@ -245,3 +245,41 @@ func TestPackagesCannotChangeOnceTheClaimIsIn(t *testing.T) {
 		t.Error("packages changed after the claim went in")
 	}
 }
+
+func TestAShortPaymentDoesNotReadAsSettled(t *testing.T) {
+	b, id, _ := bookWithCase(t)
+	rec(t, b, id, KPreauthSubmitted, ist(2026, 3, 2, 11, 0), "", nil)
+	rec(t, b, id, KPreauthApproved, ist(2026, 3, 2, 12, 0), "", nil)
+	rec(t, b, id, KDischarged, ist(2026, 3, 5, 10, 0), "", nil)
+	rec(t, b, id, KClaimSubmitted, ist(2026, 3, 6, 10, 0), "", nil)
+	rec(t, b, id, KClaimApproved, ist(2026, 3, 12, 10, 0), "", amt(48000))
+	short := int64(4775309) // ₹47,753.09 against ₹48,000.00 approved: ₹246.91 short
+	if err := b.Record(id, Event{Kind: KPaid, At: ist(2026, 3, 20, 10, 0), AmountPaise: &short}, ist(2026, 3, 20, 11, 0)); err != nil {
+		t.Fatal(err)
+	}
+	now := ist(2026, 3, 21, 10, 0)
+	v, _ := b.View(id, now)
+	if f := flag(v, "shortfall"); f.Status != FOpen || !strings.Contains(f.Detail, "₹246.91 short") {
+		t.Errorf("short payment flag = %+v", f)
+	}
+	rows, n := b.Board(now)
+	if rows[0].Terminal || n.Open != 1 || rows[0].Worst == nil || rows[0].Worst.Key != "shortfall" {
+		t.Errorf("a short-paid case left the open cases: %+v %+v", rows[0], n)
+	}
+	// Closing it with a reason (TDS, an accepted deduction) is how the operator settles it.
+	rec(t, b, id, KClosed, ist(2026, 3, 21, 10, 0), "difference is TDS", nil)
+	if rows, n = b.Board(now.Add(time.Hour)); !rows[0].Terminal || n.Open != 0 {
+		t.Errorf("a closed case stayed open: %+v %+v", rows[0], n)
+	}
+	// Paid in full: no flag.
+	b2, id2, _ := bookWithCase(t)
+	rec(t, b2, id2, KPreauthSubmitted, ist(2026, 3, 2, 11, 0), "", nil)
+	rec(t, b2, id2, KPreauthApproved, ist(2026, 3, 2, 12, 0), "", nil)
+	rec(t, b2, id2, KDischarged, ist(2026, 3, 5, 10, 0), "", nil)
+	rec(t, b2, id2, KClaimSubmitted, ist(2026, 3, 6, 10, 0), "", nil)
+	rec(t, b2, id2, KClaimApproved, ist(2026, 3, 12, 10, 0), "", amt(48000))
+	rec(t, b2, id2, KPaid, ist(2026, 3, 20, 10, 0), "", amt(48000))
+	if v, _ := b2.View(id2, now); flag(v, "shortfall").Key != "" {
+		t.Error("a full payment was flagged short")
+	}
+}

@@ -77,3 +77,15 @@ func TestFormatBp(t *testing.T) {
 		}
 	}
 }
+
+func TestApplyBpDoesNotOverflowOnTheLargestAcceptedAmount(t *testing.T) {
+	top, err := ParseRupees("9999999999999.99")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for bp, want := range map[int64]int64{10000: top, 5000: 500000000000000, 2500: 250000000000000, 10: 1000000000000} {
+		if got := ApplyBp(top, bp); got != want {
+			t.Errorf("ApplyBp(%d, %d) = %d, want %d", top, bp, got, want)
+		}
+	}
+}

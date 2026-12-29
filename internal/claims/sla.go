@@ -199,6 +199,15 @@ func Flags(st State, p Params, h Hospital, now time.Time, amount *int64) []Flag 
 			Elapsed: FormatDuration(age), Detail: "approved " + FormatDuration(age) + " ago and not yet recorded as paid; this tool holds no payment limit",
 			Rule: "No source found by this tool for a payment limit after approval."})
 	}
+
+	// 7. Paid less than approved: a short payment must not read as settled.
+	if st.Stage == SPaid && st.PaidPaise != nil && st.ClaimApprovedPaise != nil && *st.PaidPaise < *st.ClaimApprovedPaise {
+		out = append(out, Flag{Key: "shortfall", Label: "Paid less than approved", Party: OnPayer, Status: FOpen,
+			Elapsed: FormatRupees(*st.ClaimApprovedPaise-*st.PaidPaise) + " short",
+			Detail: fmt.Sprintf("received %s against %s approved: %s short. Take it up with the SHA; if the difference is tax deducted at source or a deduction you accept, close the case with that reason.",
+				FormatRupees(*st.PaidPaise), FormatRupees(*st.ClaimApprovedPaise), FormatRupees(*st.ClaimApprovedPaise-*st.PaidPaise)),
+			Rule: "The claim's approved amount as recorded on this case. This tool holds no rule for deductions at payment."})
+	}
 	return out
 }
 

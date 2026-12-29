@@ -351,6 +351,7 @@ func (b *Book) Board(now time.Time) ([]BoardRow, Counts) {
 		if w, ok := Worst(v.Flags); ok {
 			r.Worst, r.Severity = &w, w.Severity()
 		}
+		r.Terminal = r.Terminal && r.Severity == 0 // a short payment keeps a paid case among the open ones
 		if !r.Terminal {
 			n.Open++
 			if r.Severity == 3 {

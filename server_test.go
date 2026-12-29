@@ -193,7 +193,11 @@ func TestCrossSiteRequestsAreRefused(t *testing.T) {
 
 func TestADamagedDataFileIsRefusedNotOpenedEmpty(t *testing.T) {
 	dir := t.TempDir()
-	for name, content := range map[string]string{"empty": "", "cut off": `{"version":1,"cases":[{"id":"C-0001","ev`, "not ours": `{"hello":1}`} {
+	for name, content := range map[string]string{"empty": "", "cut off": `{"version":1,"cases":[{"id":"C-0001","ev`, "not ours": `{"hello":1}`,
+		// Hand damage that used to open: a null case crashed every board request, and a repeated number hid a case.
+		"null case":       `{"version":1,"cases":[null]}`,
+		"repeated case":   `{"version":1,"cases":[{"id":"C-0001","events":[]},{"id":"C-0001","events":[]}]}`,
+		"unnumbered case": `{"version":1,"cases":[{"events":[]}]}`} {
 		path := filepath.Join(dir, strings.ReplaceAll(name, " ", "")+".json")
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)

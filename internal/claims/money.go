@@ -100,7 +100,8 @@ func ApplyBp(amount, bp int64) int64 {
 	if amount <= 0 || bp <= 0 {
 		return 0
 	}
-	return (amount*bp + 5000) / 10000
+	// Split so amount × bp never overflows int64 for any amount ParseRupees accepts.
+	return amount/10000*bp + (amount%10000*bp+5000)/10000
 }
 
 // FormatBp writes basis points as a per cent: 5000 → "50%", 10 → "0.1%".

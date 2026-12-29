@@ -107,8 +107,9 @@ func Price(pkgs []PackageSnap, snap *PricingSnap) Pricing {
 		out.Known = false
 		out.Notes = append(out.Notes, "more than one package, and your list does not say whether each is surgical or medical: the multiple-surgery rule cannot be applied, so no total is stated")
 	}
-	if len(surgical) > 0 && len(other) > 0 {
-		out.Notes = append(out.Notes, "medical and surgical packages together: this tool applies only the multiple-surgery rule; check your SHA's rule for booking them together")
+	if len(surgical) > 0 && hasType(other, TypeMedical) {
+		out.Known = false
+		out.Notes = append(out.Notes, MedicalWithSurgical+", so no total is stated")
 	}
 	if len(surgical) > 1 {
 		out.Notes = append(out.Notes, "all surgical packages are taken as one OT session; if they were in separate sessions, the reduction may not apply")
@@ -128,6 +129,18 @@ func Price(pkgs []PackageSnap, snap *PricingSnap) Pricing {
 		out.Notes = append(out.Notes, fmt.Sprintf("DRAFT: %d pricing figure(s) not confirmed when the packages were chosen", len(snap.Unconfirmed)))
 	}
 	return out
+}
+
+// MedicalWithSurgical is the rule a case breaks when it books both kinds.
+const MedicalWithSurgical = "surgical and medical packages are booked together: the Claim Adjudication Manual, as CAG Report No. 11 of 2023 (para 5.2) describes it, does not allow booking them at the same time; check your SHA's current rule"
+
+func hasType(pkgs []PackageSnap, typ string) bool {
+	for _, p := range pkgs {
+		if p.Type == typ {
+			return true
+		}
+	}
+	return false
 }
 
 // LateReduction is the reduction for a claim uploaded after the due day, on

@@ -170,6 +170,10 @@ func Judge(stage string, st State, lists DocLists, h Hospital) Readiness {
 		}
 	}
 
+	if hasType(st.Packages, TypeSurgical) && hasType(st.Packages, TypeMedical) {
+		r.Problems = append(r.Problems, MedicalWithSurgical)
+	}
+
 	switch {
 	case len(r.Problems) > 0:
 		r.Verdict = VProblem

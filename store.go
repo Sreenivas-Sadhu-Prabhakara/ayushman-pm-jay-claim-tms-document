@@ -50,6 +50,13 @@ func OpenStore(path string) (*Store, error) {
 	if loaded.Version == 0 {
 		return nil, fmt.Errorf("the data file %s is JSON but not this tool's book: put your backup copy in its place", absolute)
 	}
+	seen := map[string]bool{}
+	for i, c := range loaded.Cases {
+		if c == nil || c.ID == "" || seen[c.ID] {
+			return nil, fmt.Errorf("the data file %s is damaged: case entry %d is empty or repeats a case number. Put your backup copy in its place; the tool has not changed it", absolute, i+1)
+		}
+		seen[c.ID] = true
+	}
 	loaded.Normalise()
 	s.book = loaded
 	return s, nil

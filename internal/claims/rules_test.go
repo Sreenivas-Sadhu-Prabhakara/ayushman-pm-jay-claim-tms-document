@@ -195,8 +195,18 @@ func TestPriceStatesNoTotalItCannotWorkOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	v, _ = b.View(id, now)
-	if !v.Pricing.Known || v.Pricing.TotalPaise != 5150000 || !strings.Contains(strings.Join(v.Pricing.Notes, " "), "medical and surgical") {
-		t.Errorf("medical with surgical: %+v", v.Pricing)
+	// The manual, as CAG para 5.2 describes it, does not allow the two booked together: no total, and a Problem.
+	if v.Pricing.Known || v.Pricing.TotalPaise != 0 || !strings.Contains(strings.Join(v.Pricing.Notes, " "), "para 5.2") {
+		t.Errorf("medical with surgical gave a total: %+v", v.Pricing)
+	}
+	if v.Preauth.Verdict != VProblem || v.Claim.Verdict != VProblem || !strings.Contains(v.Preauth.Summary, "para 5.2") {
+		t.Errorf("medical with surgical was not a problem: %s / %s", v.Preauth.Verdict, v.Preauth.Summary)
+	}
+	if err := b.SetPackages(id, []string{"DEMO-S1", "DEMO-S2"}, now); err != nil {
+		t.Fatal(err)
+	}
+	if v, _ = b.View(id, now); !v.Pricing.Known || v.Preauth.Verdict == VProblem {
+		t.Errorf("two surgical packages lost their total or became a problem: %+v %s", v.Pricing, v.Preauth.Verdict)
 	}
 	if !strings.Contains(strings.Join(v.Pricing.Notes, " "), "excludes any incentive") {
 		t.Error("an unset incentive was not mentioned")
