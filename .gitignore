@@ -1,0 +1,18 @@
+# the built binary
+/ayushman-pm-jay-claim-tms-document
+/ayushman-pm-jay-claim-tms-document.exe
+
+# the case file — patient names and beneficiary IDs, never commit it
+*-data.json
+*-data.json.tmp-*
+pmjay-cases.csv
+
+# scratch space for test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

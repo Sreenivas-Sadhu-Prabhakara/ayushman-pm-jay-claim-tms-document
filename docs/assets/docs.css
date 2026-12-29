@@ -1,0 +1,4 @@
+/* The few rules the explainer page adds to the shared kit. */
+.foot a { text-decoration: underline; text-underline-offset: 3px; }
+.tablewrap { overflow-x: auto; margin: 12px 0; }
+.breakdown td.num { white-space: nowrap; }

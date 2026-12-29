@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>PM-JAY Claim &amp; TMS Document Packager · Open MSME</title>
+<meta name="description" content="A free, offline claim workspace for small PM-JAY hospitals: price each case from your State's own HBP 2022 list, build the pre-auth and claim document checklists, and track every case from pre-auth to payment with its turnaround clocks.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PM-JAY Claims <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Healthcare · India</p>
+    <h1>PM-JAY claim workspace and TMS document packager</h1>
+    <p class="lede">A small empanelled hospital loses PM-JAY money in three quiet ways: a package booked at the wrong rate or code, a claim uploaded without a document the package needs, and a query that nobody answered in time. This tool keeps each case's package, checklist and clocks in one place on your own computer.</p>
+    <div class="who">
+      <span class="pill">Small empanelled hospitals and nursing homes</span>
+      <span class="pill reg">AB PM-JAY · HBP 2022 · TMS pre-auth and claim</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Package and rate</h3><p>Choose each case's packages from your State's own list, loaded with the date it takes effect from. The expected amount applies the multiple-surgery rule and any incentive you set, in whole paise.</p></div>
+      <div class="feat"><h3>Document checklist</h3><p>Pre-auth and claim checklists built from your general list plus each package's own documents, with the implant invoice added for an implant package. Each item records where the paper is kept.</p></div>
+      <div class="feat"><h3>Case tracking</h3><p>Pre-auth, query, approval, discharge, claim, query, approval, payment. Every entry is kept; a mistake is voided with a reason, never edited away.</p></div>
+      <div class="feat"><h3>SLA flags</h3><p>The payer's pre-auth clock in working hours, your query replies, the claim upload after discharge with the cost of each late day, and the payer's claim turnaround.</p></div>
+    </div>
+
+    <p>It never talks to TMS and sends nothing anywhere. You do the work on TMS as you do now, and record here what happened and when. The tool then answers the questions a list of dates cannot: which case is waiting on you, which one has run past a limit, and whether the papers for the next upload are all in hand.</p>
+
+    <h2>Who it's for</h2>
+    <p>Small hospitals and nursing homes empanelled under Ayushman Bharat PM-JAY or a State scheme run through TMS, where one or two people (often the Arogya Mitra and an accountant) handle every pre-auth and claim alongside other work.</p>
+
+    <h2>The rules it implements</h2>
+    <p><strong>Packages and rates come from your State, not from this tool.</strong> HBP 2022 is still the national package list, about 1,961 procedures in 27 specialties (<a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2290623">PIB, July 2026</a>). But States set their own rates and add packages of their own, so a national rate may not be what you are paid. The tool ships no codes and no rates: you load your SHA's list as a CSV, with its version date. Each case keeps the rate it was priced at, and a newer list shows you which open cases it would change before you load it.</p>
+    <p><strong>The figures.</strong> The starting turnaround times and percentages come from the Comptroller and Auditor General's performance audit of PM-JAY, <a href="https://cag.gov.in/uploads/download_audit_report/2023/09_Chapter-V-064d22bab412c53.02505839.pdf">Report No. 11 of 2023, Chapter V</a>, which quotes the scheme's Claims Adjudication Manual:</p>
+    <ul>
+      <li>Pre-auth approval within <strong>6 hours</strong>, counted in working hours, 11:00 to 18:00 (para 5.1.3); <strong>another 6 hours</strong> for the hospital's reply to a query.</li>
+      <li>Claim documents uploaded <strong>within 7 days</strong> of discharge; a reduction of <strong>0.1% a day</strong> after that; a private hospital's claim is not admitted after <strong>45 days</strong>, a public hospital's after <strong>60 days</strong> (para 5.5).</li>
+      <li>Claim action within <strong>15 days</strong>, or <strong>30 days</strong> for a portability case (para 5.1.2).</li>
+      <li>Several surgeries in one OT session: the highest rate at <strong>100%</strong>, the second at <strong>50%</strong>, the rest at <strong>25%</strong> (footnote 24).</li>
+    </ul>
+    <p>That is a 2023 description of the manual, not the manual itself, and your SHA's contract may set different figures. So every figure is editable, and the tool marks each one <em>unconfirmed</em>, and stamps amounts DRAFT, until you confirm it against your SHA's current rules. Two figures have no source the tool could find: a reply limit for claim queries, and any incentive percentage. They start empty, and the tool says so rather than guessing.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p class="note">Every code, rate, name and date below is invented to show the arithmetic. None of it is a real HBP package or rate.</p>
+    <p>A private hospital loads a list with three surgical packages, DEMO-S1 at ₹50,000 (with an implant), DEMO-S2 at ₹30,000 and DEMO-S3 at ₹10,000, and sets a 10% incentive. One patient has all three in one session:</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Worked example: expected amount">
+    <table class="breakdown">
+      <thead><tr><th scope="col">Package</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Share</th><th scope="col" class="num">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>DEMO-S1</td><td class="num">₹50,000.00</td><td class="num">100%</td><td class="num">₹50,000.00</td></tr>
+        <tr><td>DEMO-S2</td><td class="num">₹30,000.00</td><td class="num">50%</td><td class="num">₹15,000.00</td></tr>
+        <tr><td>DEMO-S3</td><td class="num">₹10,000.00</td><td class="num">25%</td><td class="num">₹2,500.00</td></tr>
+        <tr class="sub"><td>Subtotal</td><td></td><td></td><td class="num">₹67,500.00</td></tr>
+        <tr class="sub"><td>Incentive</td><td></td><td class="num">10%</td><td class="num">₹6,750.00</td></tr>
+        <tr class="total"><td>Expected</td><td></td><td></td><td class="num">₹74,250.00</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The pre-auth goes up at 16:00 on 15 December. The payer queries it at 12:00 the next day, the hospital answers at 14:00, and it is approved at 16:00. The payer held it for 16:00–18:00, 11:00–12:00 and 14:00–16:00: <strong>5 working hours</strong>, inside the 6. The two hours with the hospital do not count against the payer.</p>
+    <p>The patient is discharged on 19 December, so the claim is due by 26 December. On 29 December it has still not been uploaded. The tool shows <strong>3 days late</strong>, a reduction so far of 0.3% of ₹74,250 = <strong>₹222.75</strong>, and 35 days left before the 45-day limit. The claim checklist shows what is still missing, including the implant invoice that DEMO-S1 adds.</p>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install <a href="https://go.dev/dl/">Go</a> 1.25 or newer.</li>
+      <li>Get the code and build it:</li>
+    </ol>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/ayushman-pm-jay-claim-tms-document
+cd ayushman-pm-jay-claim-tms-document
+go build
+./ayushman-pm-jay-claim-tms-document -addr 127.0.0.1:8080 -data ./ayushman-pm-jay-claim-tms-document-data.json</code></pre>
+    <ol class="steps" start="3">
+      <li>Open <code>http://127.0.0.1:8080</code>. Set your hospital's type, then go through the figures and confirm or change each one.</li>
+      <li>Put your SHA's package list into the tool's CSV layout (shown on the Package list tab) and load it.</li>
+      <li>Open a case for each PM-JAY patient, choose the packages, tick documents as they come in, and record each step as it happens on TMS.</li>
+    </ol>
+    <p>Everything is kept in the one data file named by <code>-data</code>. Back it up like any other file. It holds patients' names and any beneficiary IDs you type, so it is created readable only by your own computer account.</p>
+
+    <h2>Scope and accuracy</h2>
+    <ul>
+      <li>It does not connect to TMS, BIS or any NHA system. It cannot see what the payer did; it knows only what you record.</li>
+      <li>It does not choose a package clinically. It finds codes in your list, refuses codes that are not in it, and warns when a package is reserved for public hospitals.</li>
+      <li>"Ready" means every item on this tool's checklist is marked in hand. If your list gives a package no documents of its own, the verdict says "ready, but check". It never means TMS will accept the case.</li>
+      <li>The CSV import layout and the printed case summary are this tool's own, not formats published by NHA or any SHA.</li>
+      <li>Working hours count every calendar day; there is no holiday list. The family wallet limit, emergency registration rules, enhancements, and other package-combination rules (stand-alone packages, medical with surgical) are not modelled.</li>
+    </ul>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licensed. Not affiliated with NHA, any SHA or TMS.</span>
+    <span>Related: <a href="https://sreenivas-sadhu-prabhakara.github.io/abha-linked-solo-clinic-emr/">ABHA-linked solo clinic EMR</a> keeps the clinical record this tool does not.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

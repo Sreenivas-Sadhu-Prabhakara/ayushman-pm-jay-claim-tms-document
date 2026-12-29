@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>PM-JAY Claim &amp; TMS Document Packager · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PM-JAY Claims <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your case file is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Healthcare · India</p>
+    <h1>PM-JAY claim workspace and TMS document packager</h1>
+    <p class="lede">Choose each case's package and rate from your State's own HBP 2022 list, build the pre-auth and claim document checklists, follow the case from pre-auth to payment, and see every turnaround that has run out — so nothing goes up incomplete and no query sits unanswered.</p>
+    <div class="who">
+      <span class="pill">Small empanelled hospitals and nursing homes</span>
+      <span class="pill reg">AB PM-JAY · HBP 2022 · TMS pre-auth and claim</span>
+      <span class="pill">Runs on your machine; never talks to TMS</span>
+    </div>
+  </section>
+
+  <div class="draftbar" id="draftbar" hidden>
+    <p id="draft-text"></p>
+    <button class="btn ghost" type="button" id="draft-go">Check the figures</button>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Cases</button>
+    <button type="button" data-tab="case" aria-pressed="false">Case workspace</button>
+    <button type="button" data-tab="packages" aria-pressed="false">Package list</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Figures &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── board ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>Every case, the most urgent first</h2>
+    <div class="counts" id="counts"></div>
+    <div id="board"></div>
+    <p class="empty" id="board-empty" hidden>No cases yet. Load your State's package list under Package list, then open a case in the Case workspace.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/cases.csv" download>Download the case list (CSV)</a>
+    </div>
+    <p class="note">Every clock is worked out from what you have recorded here, at the moment you open this page. A query nobody has typed in cannot be flagged, and a time typed wrongly stays wrong. The case list leaves out beneficiary IDs.</p>
+  </section>
+
+  <!-- ───────── case workspace ───────── -->
+  <section class="card panel" id="panel-case" hidden>
+    <h2>Case workspace</h2>
+    <div class="row2 pick">
+      <div class="field">
+        <label for="case-pick">Case</label>
+        <select id="case-pick"><option value="">— choose a case —</option></select>
+      </div>
+      <div class="field">
+        <span class="lbl">Or</span>
+        <button class="btn ghost" type="button" id="new-case-toggle" aria-expanded="false" aria-controls="new-case">Open a new case</button>
+      </div>
+    </div>
+
+    <form id="new-case" class="subcard" hidden autocomplete="off">
+      <h3>New case</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="nc-ref">Hospital reference <span class="hint">your IP or registration number; required</span></label>
+          <input type="text" id="nc-ref" placeholder="e.g. IP/2026/0412" required>
+        </div>
+        <div class="field">
+          <label for="nc-name">Patient's name</label>
+          <input type="text" id="nc-name" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="nc-ben">Beneficiary ID <span class="hint">optional; kept only in your data file, never exported</span></label>
+          <input type="text" id="nc-ben">
+        </div>
+        <div class="field">
+          <label for="nc-adm">Admission date <span class="hint">optional</span></label>
+          <input type="date" id="nc-adm">
+        </div>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="nc-port">
+        <label for="nc-port">Portability case: the beneficiary belongs to another State</label>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Open the case</button></div>
+    </form>
+
+    <div id="case-body"><p class="empty">Choose a case above, or open a new one. Each case keeps its own history: entries are never edited or deleted, and a mistake is corrected by voiding it with a reason.</p></div>
+  </section>
+
+  <!-- ───────── package list ───────── -->
+  <section class="card panel" id="panel-packages" hidden>
+    <h2>Your State's package list</h2>
+    <div id="list-meta"></div>
+    <p class="hint">This tool ships no package codes and no rates. HBP 2022 is the national list, but States set their own rates and add packages of their own, so the only rate that is right for you is the one in your State Health Agency's list. Load it here with the date it takes effect from.</p>
+
+    <form id="list-form" class="subcard" autocomplete="off">
+      <h3>Load a list</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="lf-name">Whose list <span class="hint">State and source</span></label>
+          <input type="text" id="lf-name" placeholder="e.g. State SHA HBP 2022 list, as sent on …" required>
+        </div>
+        <div class="field">
+          <label for="lf-version">Takes effect from</label>
+          <input type="date" id="lf-version" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="lf-file">CSV file</label>
+        <input type="file" id="lf-file" accept=".csv,text/csv" required>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="submit">Check the file</button>
+        <button class="btn primary" type="button" id="lf-load" disabled>Load this list</button>
+      </div>
+      <div id="lf-result"></div>
+    </form>
+
+    <details class="assumptions">
+      <summary>The CSV layout this tool reads</summary>
+      <p>This is <strong>this tool's own import layout</strong>, not a format published by NHA or any SHA. Put your State's list into these columns with a spreadsheet. The first row names the columns; case, spaces and underscores in the names do not matter. One bad row refuses the whole file and every problem is listed by row.</p>
+      <ul id="columns"></ul>
+    </details>
+
+    <h3 class="sub">Search the loaded list</h3>
+    <div class="field">
+      <label for="pk-q">Code, name or specialty</label>
+      <input type="text" id="pk-q" placeholder="type any part of a code or name">
+    </div>
+    <div id="pk-results"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Figures &amp; settings</h2>
+
+    <form id="hospital-form" class="subcard" autocomplete="off">
+      <h3>Your hospital</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="h-name">Name</label>
+          <input type="text" id="h-name">
+        </div>
+        <div class="field">
+          <label for="h-type">Public or private <span class="hint">decides reserved packages and the last day for a claim</span></label>
+          <select id="h-type">
+            <option value="">— not set —</option>
+            <option value="private">Private</option>
+            <option value="public">Public</option>
+          </select>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+
+    <h3 class="sub">Turnaround times and pricing figures</h3>
+    <p class="hint">Every figure the tool applies is here, with where its starting value came from. The sourced ones come from the CAG's 2023 audit of PM-JAY, which quotes the scheme's Claims Adjudication Manual; your SHA's contract and the current manual may differ. Confirm each one against your SHA's current rules. Until you do, flags that use it say "unconfirmed" and amounts are stamped DRAFT. Changing a figure takes its confirmation away.</p>
+    <div id="params"></div>
+
+    <form id="lists-form" class="subcard" autocomplete="off">
+      <h3>General document lists</h3>
+      <p class="hint">Asked for on every case, on top of each package's own documents from your list. The starting items are this tool's, taken from the documents most claims need. They are not NHA's list: edit them to match your SHA's. One document per line.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="dl-pre">At pre-auth</label>
+          <textarea id="dl-pre" rows="6"></textarea>
+        </div>
+        <div class="field">
+          <label for="dl-claim">At claim</label>
+          <textarea id="dl-claim" rows="6"></textarea>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save the lists</button></div>
+    </form>
+
+    <p class="note">Your data file holds patients' names and, if you typed them, beneficiary IDs. It is readable only by the computer account that runs this tool. Anyone who can sign in as that account, or who has a backup copy of the file, can read it. Nothing leaves this machine.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licensed. Not affiliated with NHA, any SHA or TMS.</span>
+    <span>This tool prepares and tracks. It does not file anything and cannot tell you a claim will be paid.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
